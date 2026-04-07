@@ -1,0 +1,79 @@
+﻿@model PagedResult<OrderSearchInfo>
+@{
+    Layout = null;
+
+    int currentPage = Model?.Page ?? 1;
+    int pageCount = Model?.PageCount ?? 0;
+}
+
+<div class="card">
+    <div class="card-body p-1">
+        <table class="table table-bordered table-hover mb-0 align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>Ngày đặt</th>
+                    <th>Khách hàng</th>
+                    <th>Điện thoại</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.DataItems != null && Model.DataItems.Count > 0)
+                {
+                    foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            <td>@item.OrderTime.ToString("dd/MM/yyyy")</td>
+                            <td>@item.CustomerName</td>
+                            <td>@item.CustomerPhone</td>
+                            <td class="text-end">@item.SumOfPrice.ToString("N0")</td>
+                            <td class="text-center">@item.Status</td>
+                            <td class="text-center">
+                                <a href="~/Order/Detail/@item.OrderID"
+                                   class="btn btn-sm btn-primary">
+                                    Xem
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Không có dữ liệu
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer">
+        <ul class="pagination justify-content-center mb-0">
+
+            @for (int p = 1; p <= pageCount; p++)
+            {
+                if (p == currentPage)
+                {
+                    <li class="page-item active">
+                        <span class="page-link">@p</span>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="javascript:void(0)"
+                           onclick="paginationSearch(event, document.getElementById('formSearch'), @p)">
+                            @p
+                        </a>
+                    </li>
+                }
+            }
+
+        </ul>
+    </div>
+</div>

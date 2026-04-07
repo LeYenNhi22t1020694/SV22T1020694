@@ -1,0 +1,17 @@
+@{ Layout = null; }
+<div class="modal-header text-bg-danger">
+    <strong class="modal-title">Từ chối đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <form id="frmReject" action="~/Order/Reject" method="post">
+        <input type="hidden" name="id" value="@ViewBag.OrderID" />
+    </form>
+    <div class="alert alert-danger mb-0">
+        Xác nhận từ chối đơn hàng?
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="submit" form="frmReject" class="btn btn-danger">Xác nhận</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

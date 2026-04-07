@@ -1,0 +1,39 @@
+﻿@using SV22T1020694.Models.Catalog
+@model Category
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu dữ liệu
+    </button>
+    <a href="~/Category" class="btn btn-secondary ms-1">
+        Quay lại
+    </a>
+}
+
+<div class="card card-primary card-outline">
+    <div class="card-body">
+
+        @Html.ValidationMessage("Error", new { @class = "text-danger" })
+
+        <form id="formEdit" method="post" action="~/Category/SaveData">
+
+            <input type="hidden" asp-for="CategoryID" />
+
+            <div class="mb-3">
+                <label class="form-label">Tên loại hàng</label>
+                <input type="text" asp-for="CategoryName"
+                       class="form-control" autofocus />
+                <span asp-validation-for="CategoryName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mô tả</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"></textarea>
+            </div>
+
+        </form>
+    </div>
+</div>

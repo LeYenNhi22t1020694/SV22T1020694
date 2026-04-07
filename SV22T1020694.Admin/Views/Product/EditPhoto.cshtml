@@ -1,0 +1,62 @@
+﻿@model ProductPhoto
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu ảnh
+    </button>
+
+    <a href="@Url.Action("Edit", "Product", new { id = Model.ProductID })#photos"
+       class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="card card-outline card-info">
+    <div class="card-header">
+        <h5 class="mb-0">Thông tin ảnh</h5>
+    </div>
+
+    <div class="card-body">
+        <form id="formEdit" method="post" enctype="multipart/form-data"
+              action="@Url.Action("SavePhoto")">
+
+            <input type="hidden" name="ProductID" value="@Model.ProductID" />
+            <input type="hidden" name="PhotoID" value="@Model.PhotoID" />
+            <input type="hidden" name="Photo" value="@Model.Photo" />
+
+            <div class="mb-3">
+                <label>Chọn ảnh</label>
+                <input type="file" name="uploadPhoto" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Xem trước</label><br />
+                <img id="imgPreview"
+                     src="@Url.Content("~/images/products/" + (string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo))"
+                     class="img-thumbnail"
+                     style="max-height:200px;" />
+            </div>
+
+            <div class="mb-3">
+                <label>Mô tả</label>
+                <input type="text" name="Description" class="form-control"
+                       value="@Model.Description" />
+            </div>
+
+            <div class="mb-3">
+                <label>Thứ tự</label>
+                <input type="number" name="DisplayOrder" class="form-control"
+                       value="@Model.DisplayOrder" />
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" name="IsHidden" class="form-check-input"
+                       @(Model.IsHidden ? "checked" : "") />
+                <label class="form-check-label">Ẩn ảnh</label>
+            </div>
+
+        </form>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+@{ Layout = null; }
+<div class="modal-header text-bg-success">
+    <strong class="modal-title">Hoàn tất đơn hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <form id="frmFinish" action="~/Order/Finish" method="post">
+        <input type="hidden" name="id" value="@ViewBag.OrderID" />
+    </form>
+    <div class="alert alert-success mb-0">
+        Xác nhận hoàn tất đơn hàng?
+    </div>
+</div>
+<div class="modal-footer">
+    <button type="submit" form="frmFinish" class="btn btn-success">Xác nhận</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

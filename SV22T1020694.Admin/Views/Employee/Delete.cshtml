@@ -1,0 +1,99 @@
+﻿
+@model Employee
+
+@{
+    ViewBag.Title = "Xóa nhân viên";
+}
+
+@section PageToolBar {
+    @if (ViewBag.AllowDelete)
+    {
+        <button type="submit" form="formDelete" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>
+            Xóa
+        </button>
+    }
+
+    <a href="~/Employee" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-danger card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0 text-danger">
+                    <i class="bi bi-person-x me-2"></i>
+                    Xác nhận xóa nhân viên
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formDelete" method="post" action="~/Employee/Delete/@Model.EmployeeID">
+
+                    @if (ViewBag.AllowDelete)
+                    {
+                        <div class="alert alert-warning d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Bạn có chắc chắn muốn xóa nhân viên sau không?
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Nhân viên này không thể xóa vì đã có dữ liệu liên quan.
+                        </div>
+                    }
+
+                    <div class="row">
+                        <!-- Ảnh -->
+                        <div class="col-md-2 text-start">
+                            <img src="~/images/employees/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                                 class="img-thumbnail mb-2"
+                                 style="width: 100%;"
+                                 alt="Ảnh nhân viên" />
+                        </div>
+
+                        <!-- Thông tin -->
+                        <div class="col-md-10">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Họ và tên</dt>
+                                <dd class="col-sm-8">@Model.FullName</dd>
+
+                                <dt class="col-sm-4">Ngày sinh</dt>
+                                <dd class="col-sm-8">
+                                    @(Model.BirthDate?.ToString("dd/MM/yyyy"))
+                                </dd>
+
+                                <dt class="col-sm-4">Điện thoại</dt>
+                                <dd class="col-sm-8">@Model.Phone</dd>
+
+                                <dt class="col-sm-4">Email</dt>
+                                <dd class="col-sm-8">@Model.Email</dd>
+
+                                <dt class="col-sm-4">Địa chỉ</dt>
+                                <dd class="col-sm-8">@Model.Address</dd>
+
+                                <dt class="col-sm-4">Trạng thái</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsWorking)
+                                    {
+                                        <span class="badge bg-success">Đang làm việc</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Đã nghỉ</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

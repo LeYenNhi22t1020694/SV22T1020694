@@ -1,0 +1,122 @@
+@model Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var photos = ViewBag.Photos as List<SV22T1020694.Models.Catalog.ProductPhoto> ?? new List<SV22T1020694.Models.Catalog.ProductPhoto>();
+    var attributes = ViewBag.Attributes as List<SV22T1020694.Models.Catalog.ProductAttribute> ?? new List<SV22T1020694.Models.Catalog.ProductAttribute>();
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-white rounded-pill px-4 py-2 shadow-sm border border-light">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none custom-primary-text"><i class="bi bi-house me-1"></i>Trang chủ</a></li>
+        <li class="breadcrumb-item active text-muted">@Model.ProductName</li>
+    </ol>
+</nav>
+
+<div class="bg-white rounded-4 shadow-sm p-4 p-md-5 border border-light">
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-5 mb-4 mb-md-0">
+            <div class="text-center">
+                <div class="bg-light rounded-4 p-4" style="min-height: 350px; display: flex; align-items: center; justify-content: center;">
+                    <img src="/admin-images/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "demo.png" : Model.Photo)"
+                         class="img-fluid rounded-3"
+                         alt="@Model.ProductName"
+                         style="max-height: 320px; object-fit: contain;"
+                         onerror="this.src='/images/products/demo.png'">
+                </div>
+
+                <!-- Photo Gallery -->
+                @if (photos.Any())
+                {
+                    <div class="d-flex gap-2 mt-3 justify-content-center flex-wrap">
+                        @foreach (var photo in photos)
+                        {
+                            <div class="border rounded-3 p-1" style="width: 70px; height: 70px; cursor: pointer; overflow: hidden;">
+                                <img src="/admin-images/images/products/@photo.Photo"
+                                     class="w-100 h-100"
+                                     style="object-fit: cover;"
+                                     onerror="this.src='/images/products/demo.png'">
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-7">
+            <h2 class="fw-bold mb-3">@Model.ProductName</h2>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="badge custom-primary-bg rounded-pill px-3 py-2" style="color: #4A7A97;">
+                    <i class="bi bi-tag me-1"></i>Sản phẩm
+                </span>
+                @if (!string.IsNullOrEmpty(Model.Unit))
+                {
+                    <span class="text-muted small"><i class="bi bi-box me-1"></i>Đơn vị: @Model.Unit</span>
+                }
+            </div>
+
+            <div class="mb-4 p-3 bg-light rounded-3">
+                <span class="fs-3 fw-bold custom-primary-text">@Model.Price.ToString("N0") ₫</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ProductDescription))
+            {
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle me-2"></i>Mô tả sản phẩm</h6>
+                    <p class="text-muted lh-lg">@Model.ProductDescription</p>
+                </div>
+            }
+
+            <!-- Attributes -->
+            @if (attributes.Any())
+            {
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-list-check me-2"></i>Thông số kỹ thuật</h6>
+                    <table class="table table-sm table-borderless">
+                        @foreach (var attr in attributes)
+                        {
+                            <tr>
+                                <td class="text-muted fw-medium" style="width: 40%;">@attr.AttributeName</td>
+                                <td>@attr.AttributeValue</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            }
+
+            <!-- Add to Cart -->
+            <form action="@Url.Action("AddToCart", "Cart")" method="get" class="d-flex align-items-center gap-3 mt-4">
+                <input type="hidden" name="productId" value="@Model.ProductID">
+                <div class="input-group" style="max-width: 140px;">
+                    <button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="changeQty(-1)">
+                        <i class="bi bi-dash"></i>
+                    </button>
+                    <input type="number" name="quantity" id="quantityInput" value="1" min="1" max="99"
+                           class="form-control text-center border-0 bg-light fw-bold" style="max-width: 60px;">
+                    <button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="changeQty(1)">
+                        <i class="bi bi-plus"></i>
+                    </button>
+                </div>
+                <button type="submit" class="btn custom-primary-bg rounded-pill px-4 py-2 fw-bold border-0 shadow-sm flex-fill" style="color: #4A7A97;">
+                    <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ hàng
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function changeQty(delta) {
+    var input = document.getElementById('quantityInput');
+    var val = parseInt(input.value) + delta;
+    if (val < 1) val = 1;
+    if (val > 99) val = 99;
+    input.value = val;
+}
+</script>
+}

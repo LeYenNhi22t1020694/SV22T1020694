@@ -1,0 +1,60 @@
+﻿@model ProductAttribute
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu thuộc tính
+    </button>
+
+    <a href="@Url.Action("Edit", "Product", new { id = Model.ProductID })#attributes"
+       class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="card card-outline card-success">
+    <div class="card-header">
+        <h5 class="mb-0">Thông tin thuộc tính</h5>
+    </div>
+
+    <div class="card-body">
+
+
+        <form id="formEdit" method="post" action="@Url.Action("SaveAttribute")">
+
+            <input type="hidden" name="ProductID" value="@Model.ProductID" />
+            <input type="hidden" name="AttributeID" value="@Model.AttributeID" />
+
+            <!-- Tên thuộc tính -->
+            <div class="mb-3">
+                <label class="form-label">Tên thuộc tính</label>
+                <input type="text" name="AttributeName" class="form-control"
+                       value="@Model.AttributeName" />
+
+                <span class="text-danger">
+                    @Html.ValidationMessage("AttributeName")
+                </span>
+            </div>
+
+            <!-- Giá trị -->
+            <div class="mb-3">
+                <label class="form-label">Giá trị</label>
+                <input type="text" name="AttributeValue" class="form-control"
+                       value="@Model.AttributeValue" />
+
+                <span class="text-danger">
+                    @Html.ValidationMessage("AttributeValue")
+                </span>
+            </div>
+
+            <!-- Thứ tự -->
+            <div class="mb-3">
+                <label class="form-label">Thứ tự</label>
+                <input type="number" name="DisplayOrder" class="form-control"
+                       value="@Model.DisplayOrder" />
+            </div>
+
+        </form>
+    </div>
+</div>

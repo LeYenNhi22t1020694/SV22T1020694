@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #eef6fc;
+    }
+
+    /* Khung form */
+    .custom-login-card {
+        border-radius: 2rem !important;
+        max-width: 380px;
+        margin: auto;
+        padding: 2rem !important;
+    }
+
+    /* Input group bo mềm */
+    .custom-input-group {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* Input nhỏ gọn */
+    .form-control {
+        font-size: 14px;
+        padding: 6px 10px !important;
+    }
+
+    /* Nút đăng nhập */
+    .btn-login {
+        background-color: #d1e9ff;
+        transition: all 0.3s ease;
+        color: #4A7A97;
+    }
+
+        .btn-login:hover {
+            background-color: #4A7A97 !important;
+            color: white !important;
+        }
+</style>
+
+<div class="row justify-content-center mt-3">
+    <div class="col-md-5 col-lg-4">
+        <div class="bg-white shadow border-0 custom-login-card">
+
+            <!-- Icon + tiêu đề -->
+            <div class="text-center mb-4">
+                <i class="bi bi-person-circle" style="font-size: 3rem; color: #4A7A97;"></i>
+                <h4 class="fw-bold mt-3 mb-1">Đăng nhập</h4>
+                <p class="text-muted small mb-0">Chào mừng bạn quay trở lại</p>
+            </div>
+
+            <!-- Thông báo lỗi -->
+            @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+            {
+                <div class="alert alert-danger py-2 rounded-3 border-0" style="background-color: #ffe0e0;">
+                    <i class="bi bi-exclamation-circle me-2"></i>@ViewBag.ErrorMessage
+                </div>
+            }
+
+            <!-- Thông báo thành công -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success py-2 rounded-3 border-0" style="background-color: #d4edda;">
+                    <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+
+            <!-- Form -->
+            <form method="post" asp-action="Login">
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Email</label>
+                    <div class="input-group custom-input-group">
+                        <span class="input-group-text bg-light border-0">
+                            <i class="bi bi-envelope text-muted"></i>
+                        </span>
+                        <input type="email" name="email"
+                               class="form-control bg-light border-0"
+                               placeholder="email@example.com"
+                               value="@ViewBag.Email" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-medium">Mật khẩu</label>
+                    <div class="input-group custom-input-group">
+                        <span class="input-group-text bg-light border-0">
+                            <i class="bi bi-lock text-muted"></i>
+                        </span>
+                        <input type="password" name="password"
+                               class="form-control bg-light border-0"
+                               placeholder="Nhập mật khẩu" required>
+                    </div>
+                </div>
+
+                <!-- Button -->
+                <button type="submit"
+                        class="btn btn-login w-100 py-2 fw-bold rounded-pill border-0 shadow-sm">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                </button>
+            </form>
+
+            <!-- Link đăng ký -->
+            <div class="text-center mt-4">
+                <p class="text-muted small mb-0">
+                    Chưa có tài khoản?
+                    <a href="@Url.Action("Register")"
+                       class="fw-bold text-decoration-none"
+                       style="color: #4A7A97;">
+                        Đăng ký ngay
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>

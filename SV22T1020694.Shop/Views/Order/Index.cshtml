@@ -1,0 +1,114 @@
+@model List<OrderViewInfo>
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentStatus = ViewBag.Status ?? 0;
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-white rounded-pill px-4 py-2 shadow-sm border border-light">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none custom-primary-text"><i class="bi bi-house me-1"></i>Trang chủ</a></li>
+        <li class="breadcrumb-item active text-muted">Lịch sử mua hàng</li>
+    </ol>
+</nav>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 rounded-3 border-0 shadow-sm" style="background-color: #d4edda;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="bg-white rounded-4 shadow-sm border border-light overflow-hidden">
+    <div class="p-4 border-bottom">
+        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2 custom-primary-text"></i>Lịch sử mua hàng</h5>
+
+        <!-- Status Filter -->
+        <div class="d-flex flex-wrap gap-2">
+            <a href="@Url.Action("Index", new { status = 0 })" class="btn btn-sm @(currentStatus == 0 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Tất cả</a>
+            <a href="@Url.Action("Index", new { status = 1 })" class="btn btn-sm @(currentStatus == 1 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Mới</a>
+            <a href="@Url.Action("Index", new { status = 2 })" class="btn btn-sm @(currentStatus == 2 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Đã duyệt</a>
+            <a href="@Url.Action("Index", new { status = 3 })" class="btn btn-sm @(currentStatus == 3 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Đang giao</a>
+            <a href="@Url.Action("Index", new { status = 4 })" class="btn btn-sm @(currentStatus == 4 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Hoàn tất</a>
+            <a href="@Url.Action("Index", new { status = -1 })" class="btn btn-sm @(currentStatus == -1 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Đã hủy</a>
+            <a href="@Url.Action("Index", new { status = -2 })" class="btn btn-sm @(currentStatus == -2 ? "custom-primary-bg fw-bold" : "btn-light") rounded-pill px-3 border-0">Bị từ chối</a>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var order in Model)
+        {
+            string statusClass = order.Status switch
+            {
+                SV22T1020694.Models.Sales.OrderStatusEnum.New => "bg-info",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Accepted => "bg-primary",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Shipping => "bg-warning text-dark",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Completed => "bg-success",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Cancelled => "bg-secondary",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Rejected => "bg-danger",
+                _ => "bg-secondary"
+            };
+            string statusText = order.Status switch
+            {
+                SV22T1020694.Models.Sales.OrderStatusEnum.New => "Mới tạo",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Accepted => "Đã duyệt",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Shipping => "Đang giao",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Completed => "Hoàn tất",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Cancelled => "Đã hủy",
+                SV22T1020694.Models.Sales.OrderStatusEnum.Rejected => "Bị từ chối",
+                _ => "Không rõ"
+            };
+
+            <a href="@Url.Action("Details", new { id = order.OrderID })" class="d-block text-decoration-none text-dark p-4 border-bottom" style="transition: background 0.2s;" onmouseover="this.style.background='#f8fcff'" onmouseout="this.style.background='white'">
+                <div class="d-flex flex-wrap justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-bold">Đơn hàng #@order.OrderID</span>
+                        <span class="badge @statusClass rounded-pill ms-2">@statusText</span>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar3 me-1"></i>@order.OrderTime.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+                <div class="mt-2 d-flex flex-wrap gap-3 text-muted small">
+                    <span><i class="bi bi-geo-alt me-1"></i>@(order.DeliveryAddress ?? "Chưa có")</span>
+                    @if (!string.IsNullOrEmpty(order.ShipperName))
+                    {
+                        <span><i class="bi bi-truck me-1"></i>@order.ShipperName</span>
+                    }
+                </div>
+            </a>
+        }
+
+        <!-- Pagination -->
+        @if (ViewBag.PageCount > 1)
+        {
+            <div class="p-4">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination flex-wrap justify-content-center gap-2 mb-0">
+                        @for (int i = 1; i <= ViewBag.PageCount; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link border-0 rounded-circle @(i == ViewBag.CurrentPage ? "custom-primary-bg fw-bold" : "text-muted bg-white") shadow-sm"
+                                   style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"
+                                   href="@Url.Action("Index", new { page = i, status = currentStatus })">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted opacity-50" style="font-size: 5rem;"></i>
+            <h5 class="mt-4 fw-bold">Chưa có đơn hàng nào</h5>
+            <p class="text-muted">Bạn chưa có đơn hàng nào trong mục này.</p>
+            <a href="/" class="btn custom-primary-bg rounded-pill px-4 py-2 fw-bold border-0 shadow-sm" style="color: #4A7A97;">
+                <i class="bi bi-bag me-2"></i>Mua sắm ngay
+            </a>
+        </div>
+    }
+</div>

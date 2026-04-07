@@ -1,0 +1,149 @@
+@model OrderViewInfo
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.OrderID}";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var details = ViewBag.OrderDetails as List<SV22T1020694.Models.Sales.OrderDetailViewInfo> ?? new List<SV22T1020694.Models.Sales.OrderDetailViewInfo>();
+    decimal grandTotal = details.Sum(d => d.TotalPrice);
+
+    string statusClass = Model.Status switch
+    {
+        SV22T1020694.Models.Sales.OrderStatusEnum.New => "bg-info",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Accepted => "bg-primary",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Shipping => "bg-warning text-dark",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Completed => "bg-success",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Cancelled => "bg-secondary",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Rejected => "bg-danger",
+        _ => "bg-secondary"
+    };
+    string statusText = Model.Status switch
+    {
+        SV22T1020694.Models.Sales.OrderStatusEnum.New => "Mới tạo",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Accepted => "Đã duyệt",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Shipping => "Đang giao",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Completed => "Hoàn tất",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Cancelled => "Đã hủy",
+        SV22T1020694.Models.Sales.OrderStatusEnum.Rejected => "Bị từ chối",
+        _ => "Không rõ"
+    };
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-white rounded-pill px-4 py-2 shadow-sm border border-light">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none custom-primary-text"><i class="bi bi-house me-1"></i>Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index")" class="text-decoration-none custom-primary-text">Đơn hàng</a></li>
+        <li class="breadcrumb-item active text-muted">#@Model.OrderID</li>
+    </ol>
+</nav>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success py-2 rounded-3 border-0 shadow-sm" style="background-color: #d4edda;">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="row">
+    <!-- Order Info -->
+    <div class="col-lg-4 mb-4">
+        <div class="bg-white rounded-4 shadow-sm p-4 border border-light">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Đơn hàng #@Model.OrderID</h5>
+                <span class="badge @statusClass rounded-pill px-3 py-2">@statusText</span>
+            </div>
+
+            <div class="mb-3">
+                <span class="text-muted small d-block mb-1"><i class="bi bi-calendar3 me-1"></i>Ngày đặt</span>
+                <span class="fw-medium">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+
+            @if (Model.AcceptTime.HasValue)
+            {
+                <div class="mb-3">
+                    <span class="text-muted small d-block mb-1"><i class="bi bi-check-circle me-1"></i>Ngày duyệt</span>
+                    <span class="fw-medium">@Model.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+
+            @if (Model.ShippedTime.HasValue)
+            {
+                <div class="mb-3">
+                    <span class="text-muted small d-block mb-1"><i class="bi bi-truck me-1"></i>Ngày giao</span>
+                    <span class="fw-medium">@Model.ShippedTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+
+            @if (Model.FinishedTime.HasValue)
+            {
+                <div class="mb-3">
+                    <span class="text-muted small d-block mb-1"><i class="bi bi-flag me-1"></i>Ngày hoàn tất</span>
+                    <span class="fw-medium">@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+
+            <hr>
+
+            <div class="mb-3">
+                <span class="text-muted small d-block mb-1"><i class="bi bi-geo-alt me-1"></i>Địa chỉ giao hàng</span>
+                <span class="fw-medium">@(Model.DeliveryAddress ?? "Chưa có")</span>
+                @if (!string.IsNullOrEmpty(Model.DeliveryProvince))
+                {
+                    <span class="text-muted">, @Model.DeliveryProvince</span>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ShipperName))
+            {
+                <div class="mb-3">
+                    <span class="text-muted small d-block mb-1"><i class="bi bi-person-badge me-1"></i>Người giao hàng</span>
+                    <span class="fw-medium">@Model.ShipperName</span>
+                    @if (!string.IsNullOrEmpty(Model.ShipperPhone))
+                    {
+                        <span class="text-muted ms-2"><i class="bi bi-telephone me-1"></i>@Model.ShipperPhone</span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="col-lg-8 mb-4">
+        <div class="bg-white rounded-4 shadow-sm border border-light overflow-hidden">
+            <div class="p-4 border-bottom">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bag me-2 custom-primary-text"></i>Chi tiết đơn hàng (@details.Count sản phẩm)</h5>
+            </div>
+
+            @foreach (var item in details)
+            {
+                <div class="d-flex align-items-center gap-3 p-4 border-bottom">
+                    <div class="bg-light rounded-3 p-2 flex-shrink-0" style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center;">
+                        <img src="/images/products/demo.png" style="max-width: 100%; max-height: 100%; object-fit: contain;"
+                             onerror="this.src='/images/products/demo.png'">
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">@item.ProductName</div>
+                        <span class="text-muted small">@item.Unit · Số lượng: @item.Quantity</span>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-muted small">@item.SalePrice.ToString("N0") ₫ × @item.Quantity</div>
+                        <div class="fw-bold custom-primary-text">@item.TotalPrice.ToString("N0") ₫</div>
+                    </div>
+                </div>
+            }
+
+            <!-- Total -->
+            <div class="p-4 bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold fs-5">Tổng cộng</span>
+                    <span class="fw-bold fs-4 custom-primary-text">@grandTotal.ToString("N0") ₫</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary rounded-pill px-4 py-2 border-0 shadow-sm">
+                <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách đơn hàng
+            </a>
+        </div>
+    </div>
+</div>

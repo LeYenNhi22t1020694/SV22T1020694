@@ -1,0 +1,27 @@
+@{
+    Layout = null;
+    var shippers = ViewBag.Shippers as List<Shipper> ?? new List<Shipper>();
+}
+<div class="modal-header text-bg-info">
+    <strong class="modal-title">Chuyển giao hàng</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body">
+    <form id="frmShipping" action="~/Order/Shipping" method="post">
+        <input type="hidden" name="id" value="@ViewBag.OrderID" />
+        <div class="mb-3">
+            <label class="form-label">Chọn người giao hàng</label>
+            <select class="form-select" name="shipperID" required>
+                <option value="0">-- Chọn người giao hàng --</option>
+                @foreach (var s in shippers)
+                {
+                    <option value="@s.ShipperID">@s.ShipperName</option>
+                }
+            </select>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button type="submit" form="frmShipping" class="btn btn-primary">Xác nhận</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+</div>

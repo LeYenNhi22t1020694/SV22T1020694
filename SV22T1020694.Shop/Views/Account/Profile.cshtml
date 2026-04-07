@@ -1,0 +1,131 @@
+@model Customer
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #eef6fc;
+    }
+
+    .custom-profile-card {
+        border-radius: 2rem !important;
+        max-width: 480px;
+        margin: auto;
+        padding: 2rem !important; 
+    }
+
+    .custom-input {
+        border-radius: 10px !important;
+    }
+
+    /* Hiệu ứng nút bấm lưu thông tin */
+    .btn-save {
+        background-color: #d1e9ff;
+        transition: all 0.3s ease;
+        color: #4A7A97;
+    }
+
+        .btn-save:hover {
+            background-color: #4A7A97 !important;
+            color: white !important;
+        }
+
+    /* Nút đổi mật khẩu */
+    .btn-password {
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+        .btn-password:hover {
+            background-color: #e2e6ea;
+        }
+</style>
+
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="bg-white shadow p-5 border-0 custom-profile-card">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-gear custom-primary-text" style="font-size: 3.5rem; color: #4A7A97;"></i>
+                <h3 class="fw-bold mt-3">Thông tin cá nhân</h3>
+                <p class="text-muted small">Cập nhật thông tin tài khoản của bạn</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success py-2 rounded-3 border-0 mb-3" style="background-color: #d4edda;">
+                    <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger py-2 rounded-3 border-0 mb-3" style="background-color: #ffe0e0;">
+                    <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                </div>
+            }
+
+            <form method="post" asp-action="Profile">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-medium">Tên khách hàng</label>
+                        <input type="text" name="CustomerName" class="form-control bg-light border-0 py-2 custom-input" value="@Model.CustomerName" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-medium">Tên giao dịch</label>
+                        <input type="text" name="ContactName" class="form-control bg-light border-0 py-2 custom-input" value="@Model.ContactName">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Email (Không thể thay đổi)</label>
+                    <input type="email" name="Email" class="form-control bg-light border-0 py-2 custom-input" value="@Model.Email" readonly style="cursor: not-allowed;">
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-medium">Số điện thoại</label>
+                        <input type="tel" name="Phone" class="form-control bg-light border-0 py-2 custom-input" value="@Model.Phone">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small fw-medium">Tỉnh/Thành</label>
+
+                        <select name="Province" class="form-control bg-light border-0 py-2 custom-input" required>
+                            <option value="">-- Chọn tỉnh/thành --</option>
+
+                            @foreach (var p in ViewBag.Provinces)
+                            {
+                                if (p.ProvinceName == Model.Province)
+                                {
+                                    <option value="@p.ProvinceName" selected>
+                                        @p.ProvinceName
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@p.ProvinceName">
+                                        @p.ProvinceName
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-medium">Địa chỉ cụ thể</label>
+                    <input type="text" name="Address" class="form-control bg-light border-0 py-2 custom-input" value="@Model.Address">
+                </div>
+
+                <div class="d-flex gap-3 mt-2">
+                    <button type="submit" class="btn btn-save flex-fill py-2 fw-bold rounded-pill border-0 shadow-sm">
+                        <i class="bi bi-check2 me-2"></i>Lưu thông tin
+                    </button>
+                    <a href="@Url.Action("ChangePassword")" class="btn btn-password flex-fill py-2 fw-bold rounded-pill border-0 shadow-sm text-secondary">
+                        <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

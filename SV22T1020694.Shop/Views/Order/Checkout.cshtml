@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Đặt hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var cart = ViewBag.Cart as List<SV22T1020694.Shop.Models.CartItem> ?? new List<SV22T1020694.Shop.Models.CartItem>();
+    var customer = ViewBag.Customer as SV22T1020694.Models.Partner.Customer;
+    decimal grandTotal = cart.Sum(c => c.TotalPrice);
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-white rounded-pill px-4 py-2 shadow-sm border border-light">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none custom-primary-text"><i class="bi bi-house me-1"></i>Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Cart")" class="text-decoration-none custom-primary-text">Giỏ hàng</a></li>
+        <li class="breadcrumb-item active text-muted">Đặt hàng</li>
+    </ol>
+</nav>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger py-2 rounded-3 border-0 shadow-sm" style="background-color: #ffe0e0;">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+    </div>
+}
+
+<form method="post" asp-action="Checkout">
+    <div class="row">
+        <!-- Delivery Info -->
+        <div class="col-lg-7 mb-4">
+            <div class="bg-white rounded-4 shadow-sm p-4 border border-light">
+                <h5 class="fw-bold mb-4"><i class="bi bi-geo-alt me-2 custom-primary-text"></i>Thông tin giao hàng</h5>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Người nhận</label>
+                    <input type="text" class="form-control bg-light border-0 py-2" value="@customer?.CustomerName" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Email</label>
+                    <input type="text" class="form-control bg-light border-0 py-2" value="@customer?.Email" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Số điện thoại</label>
+                    <input type="text" class="form-control bg-light border-0 py-2" value="@customer?.Phone" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Tỉnh/Thành giao hàng <span class="text-danger">*</span></label>
+                    <input type="text" name="deliveryProvince" class="form-control bg-light border-0 py-2"
+                           value="@customer?.Province" placeholder="VD: Khánh Hòa" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                    <textarea name="deliveryAddress" class="form-control bg-light border-0 py-2" rows="3"
+                              placeholder="Nhập địa chỉ giao hàng chi tiết" required>@customer?.Address</textarea>
+                </div>
+            </div>
+
+            <!-- Order Items Preview -->
+            <div class="bg-white rounded-4 shadow-sm p-4 border border-light mt-4">
+                <h5 class="fw-bold mb-4"><i class="bi bi-bag me-2 custom-primary-text"></i>Sản phẩm đặt mua (@cart.Count)</h5>
+                @foreach (var item in cart)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                        <div class="bg-light rounded-3 p-1 flex-shrink-0" style="width: 55px; height: 55px; display: flex; align-items: center; justify-content: center;">
+                            <img src="/images/products/demo.png" style="max-width: 100%; max-height: 100%; object-fit: contain;"
+                                 onerror="this.src='/images/products/demo.png'">
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-medium text-truncate">@item.ProductName</div>
+                            <span class="text-muted small">x@item.Quantity</span>
+                        </div>
+                        <div class="fw-bold text-nowrap">@item.TotalPrice.ToString("N0") ₫</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Payment Summary -->
+        <div class="col-lg-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 border border-light sticky-top" style="top: 90px;">
+                <h5 class="fw-bold mb-4"><i class="bi bi-credit-card me-2 custom-primary-text"></i>Thanh toán</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tạm tính</span>
+                    <span>@grandTotal.ToString("N0") ₫</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Phí vận chuyển</span>
+                    <span class="text-success">Miễn phí</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold fs-5">Tổng cộng</span>
+                    <span class="fw-bold fs-5 custom-primary-text">@grandTotal.ToString("N0") ₫</span>
+                </div>
+
+                <div class="bg-light rounded-3 p-3 mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="cod" checked>
+                        <label class="form-check-label fw-medium" for="cod">
+                            <i class="bi bi-cash-stack me-2 text-success"></i>Thanh toán khi nhận hàng (COD)
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn custom-primary-bg w-100 py-3 fw-bold rounded-pill border-0 shadow-sm" style="color: #4A7A97;"
+                        onclick="return confirm('Bạn xác nhận đặt hàng?')">
+                    <i class="bi bi-check2-circle me-2"></i>Xác nhận đặt hàng
+                </button>
+
+                <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary w-100 py-2 rounded-pill mt-3 border-0">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại giỏ hàng
+                </a>
+            </div>
+        </div>
+    </div>
+</form>

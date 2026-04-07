@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #eef6fc;
+    }
+
+    .custom-register-card {
+        border-radius: 2rem !important;
+        max-width: 380px;
+        margin: auto;
+        padding: 2rem !important; 
+    }
+
+    .btn-register {
+        background-color: #d1e9ff; /* Xanh nhạt cho nút */
+        transition: all 0.3s ease;
+    }
+
+        .btn-register:hover {
+            background-color: #4A7A97 !important;
+            color: white !important;
+        }
+</style>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="bg-white shadow p-5 border-0 custom-register-card">
+            <div class="text-center mb-4">
+                <i class="bi bi-person-plus custom-primary-text" style="font-size: 3.5rem; color: #4A7A97;"></i>
+                <h3 class="fw-bold mt-3">Đăng ký</h3>
+                <p class="text-muted small">Tạo tài khoản để bắt đầu mua sắm</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+            {
+                <div class="alert alert-danger py-2 rounded-3 border-0" style="background-color: #ffe0e0;">
+                    <i class="bi bi-exclamation-circle me-2"></i>@ViewBag.ErrorMessage
+                </div>
+            }
+
+            <form method="post" asp-action="Register">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Họ và tên <span class="text-danger">*</span></label>
+                    <input type="text" name="customerName" class="form-control bg-light border-0 py-2 rounded-3" placeholder="Nhập họ và tên" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-medium">Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control bg-light border-0 py-2 rounded-3" placeholder="email@example.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-medium">Mật khẩu <span class="text-danger">*</span></label>
+                    <input type="password" name="password" class="form-control bg-light border-0 py-2 rounded-3" placeholder="Tối thiểu 3 ký tự" required minlength="3">
+                </div>
+                <button type="submit" class="btn btn-register w-100 py-2 fw-bold rounded-pill border-0 shadow-sm" style="color: #4A7A97;">
+                    <i class="bi bi-person-plus me-2"></i>Đăng ký
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-muted small mb-0">
+                    Đã có tài khoản?
+                    <a href="@Url.Action("Login")" class="custom-primary-text fw-bold text-decoration-none" style="color: #4A7A97;">Đăng nhập ngay</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
